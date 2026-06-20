@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseGPT - Smart Financial Tracking</title>
+    <!-- Google Fonts: Plus Jakarta Sans, Hanken Grotesk, and JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons CDN -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="ph ph-wallet-bold"></i></div>
+                <span>ExpenseGPT</span>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="dashboard">
+                    <i class="ph ph-squares-four"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-tab="add-expense-tab">
+                    <i class="ph ph-plus-circle"></i>
+                    <span>Add Expense</span>
+                </button>
+                <button class="nav-item" data-tab="history-tab">
+                    <i class="ph ph-clock-counter-clockwise"></i>
+                    <span>History</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="version">v1.1.0 (Web)</span>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="header">
+                <div class="header-title">
+                    <h1 id="page-title">Dashboard Overview</h1>
+                    <p class="subtitle">Track and manage your daily expenditures</p>
+                </div>
+                <div class="header-actions" style="display: flex; gap: 12px; align-items: center;">
+                    <div class="date-badge">
+                        <i class="ph ph-calendar"></i>
+                        <span id="current-date">June 20, 2026</span>
+                    </div>
+                    <button id="btn-reset-all" class="btn-danger-outline" title="Reset All Data">
+                        <i class="ph ph-arrow-counter-clockwise"></i> Reset Data
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Tab (Default) -->
+            <section id="dashboard" class="tab-content active">
+                <!-- KPI Section -->
+                <div class="kpi-grid">
+                    <div class="kpi-card card-total">
+                        <div class="kpi-icon"><i class="ph ph-currency-dollar"></i></div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Total Expenses</span>
+                            <h2 class="kpi-value" id="kpi-total-spent">$0.00</h2>
+                        </div>
+                    </div>
+                    <div class="kpi-card card-transactions">
+                        <div class="kpi-icon"><i class="ph ph-receipt"></i></div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Total Transactions</span>
+                            <h2 class="kpi-value" id="kpi-count">0</h2>
+                        </div>
+                    </div>
+                    <div class="kpi-card card-top-category">
+                        <div class="kpi-icon"><i class="ph ph-trend-up"></i></div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Top Expense Category</span>
+                            <h2 class="kpi-value" id="kpi-top-category">None</h2>
+                        </div>
+                    </div>
+                    <div class="kpi-card card-budget">
+                        <div class="kpi-icon"><i class="ph ph-target"></i></div>
+                        <div class="kpi-info" style="width: 100%;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                <span class="kpi-label">Monthly Budget</span>
+                                <button id="btn-edit-budget" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; padding: 2px; transition: var(--transition-smooth);" title="Set Budget">
+                                    <i class="ph ph-pencil-simple" style="font-size: 14px;"></i>
+                                </button>
+                            </div>
+                            <h2 class="kpi-value" id="kpi-budget">$1,000.00</h2>
+                            <div style="background: rgba(255, 255, 255, 0.05); border-radius: 4px; height: 6px; margin-top: 8px; overflow: hidden; width: 100%;">
+                                <div id="budget-progress-bar" style="background: var(--color-primary); height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visualizations Grid -->
+                <div class="visuals-grid">
+                    <div class="chart-container glass-card">
+                        <div class="chart-header">
+                            <h3>Expense Distribution</h3>
+                            <span class="chart-sub">Category-wise breakdown</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="pieChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container glass-card">
+                        <div class="chart-header">
+                            <h3>Category Comparison</h3>
+                            <span class="chart-sub">Absolute spending amounts</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category breakdown with progress bars -->
+                <div class="glass-card breakdown-card" style="margin-top: 30px;">
+                    <div class="chart-header" style="margin-bottom: 20px;">
+                        <h3>Spending by Category</h3>
+                        <span class="chart-sub">Proportional budget consumption per category</span>
+                    </div>
+                    <div id="category-breakdown-list" class="breakdown-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                        <!-- Populated dynamically by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Expense Tab -->
+            <section id="add-expense-tab" class="tab-content">
+                <div class="form-container-wrapper">
+                    <div class="glass-card form-card">
+                        <div class="form-header">
+                            <h2>Add New Expense</h2>
+                            <p>Fill in the details to record your transaction</p>
+                        </div>
+                        <form id="add-expense-form">
+                            <div class="form-group">
+                                <label for="category-select"><i class="ph ph-tag"></i> Category</label>
+                                <select id="category-select" required>
+                                    <option value="" disabled selected>Select a category</option>
+                                    <!-- Options will be populated by JS -->
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="amount-input"><i class="ph ph-currency-dollar"></i> Amount ($)</label>
+                                    <input type="number" id="amount-input" step="0.01" min="0.01" placeholder="0.00" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="description-input"><i class="ph ph-note"></i> Description</label>
+                                <input type="text" id="description-input" placeholder="e.g., Weekly supermarket shopping">
+                            </div>
+                            <button type="submit" class="btn-submit">
+                                <i class="ph ph-plus-circle"></i> Add Expense
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Tab -->
+            <section id="history-tab" class="tab-content">
+                <div class="glass-card table-card">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <h2>Recent Expenses</h2>
+                            <p>Browse, filter, and manage your expenses</p>
+                        </div>
+                        <div class="table-filters">
+                            <div class="search-box">
+                                <i class="ph ph-magnifying-glass"></i>
+                                <input type="text" id="table-search" placeholder="Search description...">
+                            </div>
+                            <select id="filter-category">
+                                <option value="all">All Categories</option>
+                                <!-- Categories will be populated by JS -->
+                            </select>
+                            <button id="btn-export-csv" class="btn-secondary" title="Export to CSV">
+                                <i class="ph ph-download-simple"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="expense-table">
+                            <thead>
+                                <tr>
+                                    <th data-sort="id">ID <i class="ph ph-caret-up-down"></i></th>
+                                    <th data-sort="category">Category <i class="ph ph-caret-up-down"></i></th>
+                                    <th data-sort="amount">Amount <i class="ph ph-caret-up-down"></i></th>
+                                    <th data-sort="description">Description <i class="ph ph-caret-up-down"></i></th>
+                                    <th data-sort="date">Date <i class="ph ph-caret-up-down"></i></th>
+                                    <th class="actions-header">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expense-table-body">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Budget Edit Modal -->
+    <div id="budget-modal" class="modal-overlay">
+        <div class="glass-card modal-card">
+            <div class="modal-header">
+                <h3>Update Monthly Budget</h3>
+                <button id="btn-close-modal" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label for="budget-input"><i class="ph ph-target"></i> Budget Amount ($)</label>
+                    <input type="number" id="budget-input" step="0.01" min="0.01" placeholder="1000.00" style="margin-top: 8px;">
+                </div>
+                <button id="btn-save-budget" class="btn-submit">
+                    <i class="ph ph-floppy-disk"></i> Save Budget
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div id="reset-modal" class="modal-overlay">
+        <div class="glass-card modal-card" style="border-color: rgba(239, 68, 68, 0.3);">
+            <div class="modal-header">
+                <h3 style="color: var(--color-danger); display: flex; align-items: center; gap: 8px;">
+                    <i class="ph ph-warning"></i> Reset All Data?
+                </h3>
+                <button id="btn-close-reset-modal" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; line-height: 1.6;">
+                    This action will permanently delete all recorded expenses and reset your monthly budget to $1,000.00. This cannot be undone.
+                </p>
+                <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                    <button id="btn-cancel-reset" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); border-radius: 12px; padding: 10px 20px; color: var(--text-primary); cursor: pointer; font-family: var(--font-main); font-size: 14px; transition: var(--transition-smooth);">Cancel</button>
+                    <button id="btn-confirm-reset" style="background: var(--color-danger); border: none; border-radius: 12px; padding: 10px 20px; color: white; cursor: pointer; font-family: var(--font-main); font-size: 14px; font-weight: 600; transition: var(--transition-smooth); display: flex; align-items: center; gap: 8px;">
+                        <i class="ph ph-trash"></i> Reset Everything
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Custom Application JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
