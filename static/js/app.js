@@ -54,24 +54,24 @@ const CATEGORY_ICONS = {
     "Others": "ph-dots-three-circle"
 };
 
-// Hyper-Fintech palette: purple → cyan → rose spectrum
+// Midnight Crimson palette: crimson reds → salmon → rose spectrum
 const CATEGORY_COLORS = [
-    '#bd00ff',   // Neon Purple (primary)
-    '#00eefc',   // Neon Cyan (secondary)
-    '#e7006e',   // Rose Pink (tertiary)
-    '#9c00d4',   // Deep Violet
-    '#00c8d4',   // Muted Cyan
-    '#ff3fa4',   // Bright Magenta
-    '#7000ff',   // Indigo Violet
-    '#00ffd1',   // Neon Mint
-    '#d400ff',   // Electric Purple
-    '#00b0ff',   // Cerulean Blue
-    '#ff006e',   // Hot Rose
-    '#b400ff',   // Medium Violet
-    '#00e5c6',   // Teal Glow
-    '#ff79c6',   // Soft Pink
-    '#8be9fd',   // Sky Cyan
-    '#6272a4'    // Muted Slate
+    '#ff5540',   // Crimson Red (primary)
+    '#ffb4a8',   // Soft Salmon (primary-dim)
+    '#feb2c0',   // Rose (tertiary)
+    '#ff7a6a',   // Coral
+    '#e7006e',   // Deep Rose (danger)
+    '#ff9080',   // Pale Crimson
+    '#ff3d2b',   // Vivid Red
+    '#ffcbc3',   // Blush
+    '#d43a2a',   // Dark Crimson
+    '#ff8fa3',   // Soft Rose
+    '#c00100',   // Deep Red
+    '#ffb3af',   // Pink Salmon
+    '#ff6b5e',   // Warm Coral
+    '#ffa099',   // Light Coral
+    '#ff4d6d',   // Rose Red
+    '#b08080'    // Muted Warm Grey
 ];
 
 // --- TOAST NOTIFICATIONS ---
@@ -251,7 +251,7 @@ function renderCharts() {
                     legend: {
                         position: 'right',
                         labels: {
-                            color: '#d4c0d7',
+                            color: '#ebbbb4',
                             font: { family: 'Hanken Grotesk', size: 12 }
                         }
                     },
@@ -310,11 +310,11 @@ function renderCharts() {
             scales: {
                 x: {
                     grid: { display: false },
-                    ticks: { color: '#9d8ba0', font: { family: 'JetBrains Mono', size: 11 } }
+                    ticks: { color: '#b18780', font: { family: 'JetBrains Mono', size: 11 } }
                 },
                 y: {
                     grid: { color: 'rgba(255,255,255,0.04)' },
-                    ticks: { color: '#9d8ba0', font: { family: 'JetBrains Mono', size: 11 }, callback: (v) => `$${v}` }
+                    ticks: { color: '#b18780', font: { family: 'JetBrains Mono', size: 11 }, callback: (v) => `$${v}` }
                 }
             }
         }
@@ -675,7 +675,7 @@ function updateCategoryBreakdown() {
         
         const div = document.createElement('div');
         div.className = 'breakdown-item';
-        div.style = `background: rgba(24, 16, 35, 0.3); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);`;
+        div.style = `background: rgba(32, 31, 31, 0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);`;
         
         // Parse hex color for glow effects
         function parseHex(hex) {
@@ -686,7 +686,7 @@ function updateCategoryBreakdown() {
         }
         const rgb = parseHex(col);
         
-        // Add dynamic mouseover events for neon glows
+        // Add dynamic mouseover events for glow effects
         div.addEventListener('mouseenter', () => {
             div.style.borderColor = col;
             div.style.boxShadow = `0 0 16px rgba(${rgb}, 0.25)`;
@@ -694,10 +694,10 @@ function updateCategoryBreakdown() {
             div.style.background = `rgba(${rgb}, 0.08)`;
         });
         div.addEventListener('mouseleave', () => {
-            div.style.borderColor = 'rgba(255,255,255,0.08)';
+            div.style.borderColor = 'rgba(255,255,255,0.05)';
             div.style.boxShadow = 'none';
             div.style.transform = 'translateY(0)';
-            div.style.background = 'rgba(24, 16, 35, 0.3)';
+            div.style.background = 'rgba(32, 31, 31, 0.4)';
         });
         
         div.innerHTML = `
